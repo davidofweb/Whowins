@@ -287,7 +287,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className={`mx-auto mb-5 max-w-xl rounded-xl px-4 py-3 text-center text-sm font-semibold border shadow-xs ${
+            className={`mx-auto mb-5 max-w-xl rounded-xl px-4 py-3.5 text-center border shadow-xs space-y-1 ${
               feedback.variant === 'success'
                 ? 'bg-[#f6fbf6] border-[#006400]/20 text-[#064e06]'
                 : feedback.variant === 'error'
@@ -295,7 +295,12 @@ export default function App() {
                   : 'bg-[#f5f8ff] border-[#1a56db]/20 text-[#163f9e]'
             }`}
           >
-            {feedback.message}
+            <p className="text-sm font-semibold">{feedback.message}</p>
+            {votedChoice && feedback.variant !== 'error' && (
+              <p className="text-xs sm:text-[13px] font-bold tracking-tight">
+                Go get your Permanent Voter&apos;s Card (PVC) so your real vote counts!
+              </p>
+            )}
           </div>
         )}
 
