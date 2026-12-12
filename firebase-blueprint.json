@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "PollCounts": {
+      "title": "PollCounts",
+      "description": "Live aggregate vote counts for the two poll candidates.",
+      "type": "object",
+      "properties": {
+        "obi": {
+          "type": "integer",
+          "description": "Total vote count for Peter Obi."
+        },
+        "tinubu": {
+          "type": "integer",
+          "description": "Total vote count for Bola Tinubu."
+        }
+      },
+      "required": ["obi", "tinubu"]
+    },
+    "VoteRecord": {
+      "title": "VoteRecord",
+      "description": "Device-scoped vote record preventing duplicate votes from the same browser.",
+      "type": "object",
+      "properties": {
+        "choice": {
+          "type": "string",
+          "enum": ["obi", "tinubu"],
+          "maxLength": 10,
+          "description": "Candidate identifier chosen by the voter."
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vote was recorded."
+        }
+      },
+      "required": ["choice", "time"]
+    }
+  },
+  "firestore": {
+    "/poll/{pollId}": {
+      "schema": { "$ref": "#/entities/PollCounts" },
+      "description": "Public poll tally document (/poll/main)."
+    },
+    "/voted/{deviceId}": {
+      "schema": { "$ref": "#/entities/VoteRecord" },
+      "description": "Immutable per-device vote receipt preventing repeat votes."
+    }
+  }
+}

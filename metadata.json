@@ -1,0 +1,6 @@
+{
+  "name": "Who Wins? - Nigeria Poll",
+  "description": "Unofficial real-time opinion poll for Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

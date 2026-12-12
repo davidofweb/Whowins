@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPollCounts(data) {
+      return data.keys().hasAll(['obi', 'tinubu'])
+        && data.keys().hasOnly(['obi', 'tinubu'])
+        && data.obi is int
+        && data.tinubu is int
+        && data.obi >= 0
+        && data.tinubu >= 0;
+    }
+
+    function isValidVoteRecord(data) {
+      return data.keys().hasAll(['choice', 'time'])
+        && data.keys().hasOnly(['choice', 'time'])
+        && data.choice is string
+        && data.choice.size() <= 10
+        && (data.choice == 'obi' || data.choice == 'tinubu')
+        && data.time == request.time;
+    }
+
+    match /poll/{pollId} {
+      allow get: if pollId == 'main';
+      allow list: if false;
+      allow create: if pollId == 'main'
+        && isValidPollCounts(incoming())
+        && incoming().obi == 0
+        && incoming().tinubu == 0;
+      allow update: if pollId == 'main'
+        && isValidPollCounts(incoming())
+        && (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['obi'])
+            && incoming().obi == existing().obi + 1
+            && incoming().tinubu == existing().tinubu
+          )
+          ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['tinubu'])
+            && incoming().tinubu == existing().tinubu + 1
+            && incoming().obi == existing().obi
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /voted/{deviceId} {
+      allow get: if isValidId(deviceId);
+      allow list: if false;
+      allow create: if isValidId(deviceId) && isValidVoteRecord(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
